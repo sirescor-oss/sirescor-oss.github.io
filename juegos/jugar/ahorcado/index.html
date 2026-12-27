@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head><meta name="robots" content="noindex"><script>/* versión web: datos separados por juego */(function(){var P='w_ahorcado_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};var m=new URLSearchParams(location.search).get('g');if(m&&/^[a-z]+$/.test(m)&&'ah-')localStorage.setItem('ah-game',JSON.stringify(m))})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ahorcado de Refranes</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+:root{--bg:#E6F4F1;--card:#FFFDF8;--ink:#1B2B2A;--soft:#4B6461;--pri:#0E7C70;--pri2:#0A5A52;--acc:#F28C28;--gold:#F0B638;--bad:#D9534F;--ok:#2BA84A;--zb:1;--z:var(--zb);
+ --font:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--head:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;color-scheme:light}
+:root[data-size="1"]{--z:calc(var(--zb)*1.12)}:root[data-size="2"]{--z:calc(var(--zb)*1.25)}
+@media (min-width:700px) and (min-height:900px){:root{--zb:1.4}.app{max-width:900px}.owlwrap{width:300px}}
+@media (min-width:1000px) and (max-height:900px){:root{--zb:1.12}}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1F1D;--card:#1A2E2B;--ink:#ECF6F4;--soft:#A9C3BF;--pri:#18A595;--pri2:#0E7C70;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 18px}
+/* barra superior */
+.top{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,var(--pri),var(--pri2));color:#fff;border-radius:22px;padding:10px 12px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.top .lv{font-family:var(--head);font-weight:800;font-size:min(calc(20px*var(--z)),4.8vw);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 10px;font-weight:700;font-size:calc(15px*var(--z));white-space:nowrap}
+.ib{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;min-width:44px;height:44px;font-size:22px}
+/* inicio */
+.home{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:12px;text-align:center}
+.home h1{font-family:var(--head);font-weight:800;font-size:calc(34px*var(--z));margin:4px 0 0;line-height:1.05;color:var(--pri2)}
+@media (prefers-color-scheme:dark){.home h1{color:#9FE3D8}}
+.owlwrap{position:relative;width:min(56vw,240px);aspect-ratio:1}
+.owlwrap img{width:100%;height:100%;object-fit:contain;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.2))}
+.owlwrap .bal{position:absolute;top:-6%;font-size:calc(38px*var(--z));animation:float 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+.big{border:0;border-radius:22px;padding:16px 18px;font-family:var(--head);font-weight:800;font-size:calc(24px*var(--z));color:#fff;background:linear-gradient(180deg,#23964E,#1A7F40);box-shadow:0 5px 0 #13602F;text-shadow:0 2px 0 rgba(0,0,0,.25);width:min(100%,420px)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #1C7A35}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,420px)}
+.tile{border:0;border-radius:18px;padding:14px 10px;background:var(--card);box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:700;font-size:calc(17px*var(--z));text-align:center;line-height:1.2}
+.tile small{display:block;font-weight:400;color:var(--soft);font-size:calc(13px*var(--z));margin-top:4px}
+.tile.day{background:linear-gradient(180deg,#E2712A,#C2560F);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);grid-column:1/-1}
+.tile.day small{color:#FFF4EA}
+/* juego */
+.play{flex:1;display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.qh{font-family:var(--head);font-weight:800;font-size:calc(22px*var(--z));margin:0}
+.clue{background:var(--card);border-left:6px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:calc(17px*var(--z));line-height:1.35}
+.clue b{color:var(--soft);font-weight:700}
+.balloons{display:flex;justify-content:center;gap:2px;min-height:calc(48px*var(--z));font-size:calc(34px*var(--z))}
+.balloons span{transition:transform .35s,opacity .35s;display:inline-block}
+.balloons span.pop{transform:scale(1.6);opacity:0}
+.balloons span:nth-child(3n+2){filter:hue-rotate(110deg)}.balloons span:nth-child(3n){filter:hue-rotate(220deg)}
+.phrase{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px;padding:14px 8px;background:var(--card);border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.word{display:flex;gap:4px}
+.cell{width:calc(30px*var(--z));height:calc(42px*var(--z));border-bottom:4px solid var(--pri);display:flex;align-items:flex-end;justify-content:center;font-family:var(--head);font-weight:800;font-size:calc(26px*var(--z));line-height:1;padding-bottom:4px}
+.cell.p{border-color:transparent;width:auto;min-width:8px}
+.cell.on{animation:pop .3s}
+.cell.miss{color:var(--bad)}
+.phrase.long .cell{width:calc(23px*var(--z));height:calc(34px*var(--z));font-size:calc(21px*var(--z))}.phrase.long{gap:10px 12px}
+.phrase.cjk .cell{width:calc(38px*var(--z));font-size:calc(28px*var(--z))}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}}
+.kb{display:grid;grid-template-columns:repeat(var(--cols,9),1fr);gap:6px}
+.kb button{border:0;border-radius:12px;min-height:calc(48px*var(--z));background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.18);font-family:var(--head);font-weight:800;font-size:calc(22px*var(--z));padding:0}
+.kb button.ok{background:var(--ok);color:#fff;box-shadow:none}
+.kb button.no{background:#CFD8D6;color:#8A9896;box-shadow:none}
+@media (prefers-color-scheme:dark){.kb button.no{background:#2C3D3A;color:#6F8784}}
+.acts{display:flex;gap:10px;align-items:center}
+.hintb{border:0;border-radius:18px;padding:12px 16px;background:linear-gradient(180deg,#F6CF5A,var(--gold));box-shadow:0 4px 0 #B8841C;font-weight:800;font-size:calc(19px*var(--z));color:#3A2A00}
+.link{border:0;background:none;text-decoration:underline;color:var(--soft);font-weight:700;font-size:calc(16px*var(--z));margin-left:auto}
+/* ventanas */
+.ov{position:fixed;inset:0;background:rgba(10,30,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
+@media (min-width:640px){.ov{align-items:center}}
+.sheet{background:var(--card);border-radius:26px;padding:20px 18px;width:min(100%,520px);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h2{font-family:var(--head);font-weight:800;font-size:calc(28px*var(--z));margin:6px 0 8px}
+.sheet p{font-size:calc(18px*var(--z));line-height:1.4;margin:8px 0}
+.sheet .owl{width:110px}
+.ans{font-family:var(--head);font-weight:800;font-size:calc(22px*var(--z));color:var(--pri2);margin:8px 0}
+@media (prefers-color-scheme:dark){.ans{color:#9FE3D8}}
+.starsr{font-size:calc(40px*var(--z));letter-spacing:6px}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:14px;margin-top:10px;font-weight:800;font-size:calc(19px*var(--z));background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--pri2)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #C5D3D0}
+.btn.gold{background:linear-gradient(180deg,#F6CF5A,var(--gold));color:#3A2A00;box-shadow:0 4px 0 #B8841C}
+.set{text-align:left}
+.set h3{font-size:calc(15px*var(--z));text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:18px 0 6px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button{border:0;border-radius:14px;padding:10px 12px;background:var(--bg);font-weight:700;font-size:calc(16px*var(--z))}
+.opt button.on{background:var(--pri);color:#fff}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:calc(18px*var(--z));font-weight:700;border-bottom:1px solid rgba(0,0,0,.07)}
+.tog input{width:26px;height:26px;accent-color:var(--pri)}
+.shopi{background:var(--bg);border-radius:16px;padding:12px;margin:8px 0}
+.shopi b{font-size:calc(18px*var(--z))}.shopi p{margin:4px 0 6px;font-size:calc(15px*var(--z));color:var(--soft)}
+.gifts{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.gifts div{background:var(--bg);border-radius:10px;padding:6px 2px;font-size:12px;font-weight:700}
+.gifts div.on{background:var(--gold);color:#3A2A00}.gifts div.done{opacity:.45}
+.gifts div i{display:block;font-style:normal;font-size:20px}
+.alb{text-align:left}.alb li{margin:8px 0;font-size:calc(16px*var(--z))}.alb li small{display:block;color:var(--soft)}
+.med{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.med div{background:var(--bg);border-radius:14px;padding:10px 6px;font-size:calc(14px*var(--z));font-weight:700;opacity:.4}.med div.on{opacity:1;background:#FFF1C9;color:#5A4300}
+.med div i{display:block;font-style:normal;font-size:28px}
+.game{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:18px;padding:12px;text-align:left;margin-top:8px}
+.game img{width:64px;height:64px;border-radius:16px}.game b{display:block;font-size:calc(17px*var(--z))}
+.game button{margin-left:auto;border:0;border-radius:14px;padding:10px 14px;background:var(--ok);color:#fff;font-weight:800}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}.themes button{border:0;border-radius:16px;padding:12px 6px;background:var(--bg);font-weight:700;font-size:calc(16px*var(--z));line-height:1.2}.themes button i{display:block;font-style:normal;font-size:calc(34px*var(--z));margin-bottom:4px}.themes button.on{background:var(--pri);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1B2B2A;color:#fff;padding:12px 18px;border-radius:16px;font-weight:700;z-index:60;max-width:90vw;text-align:center;font-size:calc(16px*var(--z))}
+.how{text-align:left;padding-left:22px}.how li{margin:8px 0;font-size:calc(17px*var(--z))}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (min-width:760px){.kb{--cols:10!important}.app{padding-top:18px}}
+.owlfly{position:fixed;left:0;top:0;z-index:50;pointer-events:none}.owlfly img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}.owlfly i{position:absolute;font-style:normal;font-size:calc(26px*var(--z));top:30%;right:-14%;transform:rotate(-120deg)}.owlfly.fromR img{transform:scaleX(-1)}.owlfly.fromR i{right:auto;left:-14%;transform:rotate(30deg)}
+/* escena del cielo (rediseño) */
+.play{gap:12px}
+.scene{position:relative;border-radius:26px;padding:12px 14px 14px;background:linear-gradient(180deg,#7FD3F7 0%,#BDEBFA 55%,#E9FAF4 100%);box-shadow:0 5px 0 rgba(0,0,0,.08),inset 0 -6px 0 rgba(255,255,255,.35);overflow:hidden;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:calc(170px*var(--z))}
+@media (max-height:700px){.sowl{width:52px}.scene .clue{margin-right:46px}.scene .qh{font-size:calc(18px*var(--z))}.scene{min-height:0;padding:8px 10px 10px;gap:4px}.scene .balloons{font-size:calc(32px*var(--z))!important}.bwrap{min-height:58px}}
+@media (prefers-color-scheme:dark){.scene{background:linear-gradient(180deg,#123A5A 0%,#1C5470 60%,#1F4F4A 100%)}}
+.scene .qh{position:relative;color:#123B52;text-align:center;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){.scene .qh{color:#EAF7FF;text-shadow:none}}
+.cloud{position:absolute;width:86px;height:28px;background:#fff;border-radius:30px;opacity:.85;animation:drift 14s ease-in-out infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:38px;height:38px;left:12px;top:-18px}.cloud::after{width:30px;height:30px;left:42px;top:-12px}
+.cloud.s{transform:scale(.7);animation-duration:18s}
+@media (prefers-color-scheme:dark){.cloud,.cloud::before,.cloud::after{background:#9FB8C8;opacity:.35}}
+@keyframes drift{50%{translate:18px 0}}
+.bwrap{position:relative;flex:1;min-height:calc(78px*var(--z));display:flex;align-items:center;justify-content:center}
+.strings{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.strings path{fill:none;stroke:rgba(40,60,70,.45);stroke-width:1.6}
+.scene .balloons{position:relative;width:100%;display:flex;justify-content:center;flex-wrap:nowrap;gap:0;min-height:0;font-size:min(calc(46px*var(--z)),11.5vw);padding-top:4px}
+.scene .balloons span{display:inline-block;animation:sway 3s ease-in-out infinite;transform-origin:50% 100%;margin:0 -2px}
+.scene .balloons span:nth-child(odd){animation-delay:-1.4s;margin-top:14px}
+.scene .balloons span:nth-child(3n){margin-top:6px}
+.scene .balloons span.pop{animation:none;transform:scale(1.7);opacity:0;transition:transform .35s,opacity .45s}
+@keyframes sway{50%{transform:rotate(5deg) translateY(-4px)}}
+.scene .clue{position:relative;align-self:center;border-left:0;border-radius:16px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);max-width:100%;z-index:1}
+.scene.danger .balloons span{animation-duration:1.1s}
+.scene.won .balloons span{animation:fly 1.6s ease-in forwards}
+@keyframes fly{to{transform:translateY(-260px) rotate(-8deg);opacity:0}}
+/* letras en fichas */
+.phrase{background:linear-gradient(180deg,#FFFDF8,#FFF6E3);border:3px solid #F3E1B9}
+@media (prefers-color-scheme:dark){.phrase{background:var(--card);border-color:#2C4744}}
+.cell{border-bottom:0;border-radius:10px;background:#E6EFEE;box-shadow:inset 0 -4px 0 rgba(14,124,112,.35);align-items:center;padding-bottom:0;color:var(--pri2)}
+.cell.p{background:none;box-shadow:none}
+.cell:not(:empty):not(.p){background:#fff;box-shadow:0 3px 0 rgba(14,124,112,.35),inset 0 0 0 2px #CFEDE7}
+.cell.miss{background:#FBE3E2!important;color:var(--bad)}
+@media (prefers-color-scheme:dark){.cell{background:#26403D;color:#CFF3EC}.cell:not(:empty):not(.p){background:#335753}}
+/* teclado abajo y con color */
+.kb{margin-top:auto}
+.kb button{box-shadow:0 4px 0 #BFD9D4;color:var(--pri2)}
+.kb button:nth-child(3n+1){box-shadow:0 4px 0 #F6C98E}.kb button:nth-child(3n+2){box-shadow:0 4px 0 #B9D3F5}
+.kb button:active{transform:translateY(3px);box-shadow:none}
+@media (prefers-color-scheme:dark){.kb button{color:#E6F6F3}}
+/* búho protagonista, cambio de tema y fiesta */
+.qrow{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.thchip{border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.85);color:var(--pri2);font-weight:800;font-size:calc(15px*var(--z));box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}
+.thchip:active{transform:translateY(2px);box-shadow:none}
+@media (prefers-color-scheme:dark){.thchip{background:rgba(0,0,0,.35);color:#EAF7FF}}
+.sowl{position:absolute;right:6px;bottom:6px;width:calc(78px*var(--z));z-index:2;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2));animation:bob 3s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
+.sowl.yay{animation:yay .6s ease}.sowl.oh{animation:oh .5s ease}
+.scene.danger .sowl{animation:worry .8s ease-in-out infinite}
+.owlfeel{position:absolute;right:calc(70px*var(--z));bottom:calc(64px*var(--z));z-index:3;font-size:calc(30px*var(--z));background:#fff;border-radius:50% 50% 50% 8px;padding:4px 7px;box-shadow:0 3px 8px rgba(0,0,0,.2);pointer-events:none;animation:feelPop .4s ease,feelBob 1.2s ease-in-out .4s infinite}
+@keyframes feelPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes feelBob{50%{transform:translateY(-4px)}}
+.scene.danger .balloons span{filter:drop-shadow(0 0 7px rgba(255,60,60,.85))}
+.scene.c2 .owlfeel{right:48px;bottom:40px;font-size:22px}
+@keyframes yay{30%{transform:translateY(-22px) rotate(-8deg) scale(1.08)}60%{transform:translateY(0) rotate(6deg)}}
+@keyframes oh{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes worry{25%{transform:translateX(-5px) rotate(-9deg)}75%{transform:translateX(5px) rotate(9deg)}}
+@media (max-width:380px){.scene .clue{margin-right:calc(54px*var(--z))}}
+.scene .clue{margin-right:calc(60px*var(--z))}
+.party{position:fixed;inset:0;z-index:45;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.party::before{content:"";position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,236,150,.85),rgba(255,236,150,0) 65%);animation:glow 1.6s ease forwards}@keyframes glow{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+.party img{position:relative;width:min(46vw,240px);animation:partyowl 1.6s ease forwards;filter:drop-shadow(0 12px 14px rgba(0,0,0,.3))}
+.party i{position:absolute;top:-6%;font-style:normal;font-size:26px;animation:fall 1.8s linear forwards}
+@keyframes partyowl{0%{transform:translateY(60vh) scale(.4)}35%{transform:translateY(-4vh) scale(1.1) rotate(-6deg)}50%{transform:translateY(0) scale(1) rotate(6deg)}65%{transform:translateY(-6vh) rotate(-4deg)}80%{transform:translateY(0) rotate(0)}100%{transform:translateY(-8vh) scale(.6);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.sheet .owl{animation:yay 1s ease .2s 2}
+.scene.c1 .bwrap{min-height:48px}.scene.c1 .balloons{font-size:calc(30px*var(--z))!important}.scene.c1 .cloud{display:none}
+.scene.c2 .qh{display:none}.scene.c2 .qrow{justify-content:flex-start}.scene.c2 .sowl{width:44px}.scene.c2 .clue{padding:6px 10px;font-size:calc(15px*var(--z));margin-right:40px}
+.phrase.c1{padding:8px 6px;gap:6px 10px}.phrase.c1 .cell{height:calc(30px*var(--z));width:calc(21px*var(--z));font-size:calc(19px*var(--z))}
+.kb button{min-height:min(calc(48px*var(--z)),7.2vh)}
+/* el ahorcado dibujado */
+.hangbox{height:100%;align-items:center}
+.hang{height:min(calc(140px*var(--z)),24vh);width:auto;max-width:100%;overflow:visible;display:block;margin:0 auto}
+.hang .gr{fill:none;stroke:#5FAE5A;stroke-width:5;stroke-linecap:round}
+.hang .wood path{fill:none;stroke:#8B5A2B;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.hang .fig{fill:none;stroke:#2B2B3A;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transform-origin:136px 14px;animation:hsway 3.2s ease-in-out infinite}
+.hang .fig circle{fill:#FFF6E0}
+.hang .fig .rope{stroke:#B07A45;stroke-width:3.5}
+.hang .fig .face{stroke-width:3}
+.hang [data-p]{opacity:0;transition:opacity .2s}.hang [data-p].on{opacity:1}
+.hang [data-p].nw{stroke-dasharray:140;stroke-dashoffset:140;animation:hdraw .7s ease forwards}
+.hang circle.nw{animation:hdraw .7s ease forwards,hpop .7s ease}
+@keyframes hdraw{to{stroke-dashoffset:0}}@keyframes hpop{40%{transform:scale(1.12)}}
+@keyframes hsway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.hang.jolt .fig{animation:hjolt .6s ease,hsway 3.2s ease-in-out .6s infinite}
+@keyframes hjolt{0%{transform:rotate(0)}25%{transform:rotate(9deg)}55%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+.scene.danger .hang .fig{animation:hsway 1.1s ease-in-out infinite}
+.scene.danger .hang .fig circle{fill:#FFE0D6}
+.hang.won .fig{transform-origin:136px 122px;animation:hjump .55s ease-in-out 4}
+.hang.won .fig .rope{opacity:0}
+.hang.won [data-p="armL"]{d:path("M136 67 L118 50")}.hang.won [data-p="armR"]{d:path("M136 67 L154 50")}
+@keyframes hjump{50%{transform:translateY(-14px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="ib" id="bHome" aria-label="Inicio" hidden>⌂</button>
+    <div class="lv" id="topLv"></div>
+    <span class="chip" id="topStars"></span>
+    <span class="chip" id="topStreak"></span>
+    <button class="ib" id="bSet" aria-label="Ajustes">⚙️</button>
+  </div>
+
+  <section class="home" id="vHome">
+    <h1 id="hTitle"></h1>
+    <div class="owlwrap"><span class="bal" style="left:-4%">✏️</span><span class="bal" style="right:-2%;animation-delay:-2s">🔤</span><img src="buho.png" alt=""></div>
+    <button class="big" id="bPlay"></button>
+    <div class="row">
+      <button class="tile day" id="bDay"><span id="dayL"></span><small id="dayS"></small></button>
+      <button class="tile" id="bTheme" style="grid-column:1/-1"><span id="thL"></span><small id="thS"></small></button>
+      <button class="tile" id="bAlb"><span id="albL"></span><small id="albS"></small></button>
+      <button class="tile" id="bMore"><span id="moreL"></span></button>
+    </div>
+  </section>
+
+  <section class="play" id="vPlay" hidden>
+    <div class="scene" id="scene">
+      <span class="cloud" style="left:6%;top:16%"></span><span class="cloud s" style="right:8%;top:8%"></span><span class="cloud s" style="left:42%;top:52%;opacity:.5"></span>
+      <div class="qrow"><h2 class="qh" id="qh"></h2><button class="thchip" id="bThPlay"></button></div>
+      <div class="bwrap"><svg class="strings" id="strings" aria-hidden="true"></svg><div class="balloons hangbox" id="balloons" aria-live="polite"></div></div>
+      <div class="clue" id="clue"></div>
+      <img class="sowl" id="sowl" src="buho.png" alt=""><span class="owlfeel" id="owlFeel" hidden></span>
+    </div>
+    <div class="phrase" id="phrase"></div>
+    <div class="kb" id="kb"></div>
+    <div class="acts"><button class="hintb" id="bHint"></button><button class="link" id="bHow">❓</button></div>
+  </section>
+</div>
+<div id="ovs"></div>
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="themes.js"></script>
+<script src="themes2.js"></script>
+<script src="themes3.js"></script>
+<script src="themes4.js"></script>
+<script src="themes5.js"></script>
+<script src="themes6.js"></script>
+<script src="themes7.js"></script>
+<script src="themes8.js"></script>
+<script src="refranes2.js"></script>
+<script src="native.js"></script>
+<script src="extras.js"></script><script src="shop.js"></script><script src="lumo-recs.js" data-self="com.mesadeparejas.ahorcado"></script>
+<script src="game.js"></script>
+<script src="sfx-kit.js"></script><script>/* sonidos propios de este juego */SFXKIT.use('ahorcado',()=>get('snd',true));(function(){const _s=window.sfx;window.sfx=function(k){if(!SFXKIT.play(k))_s(k)};const _ng=window.newGame;if(typeof _ng==='function')window.newGame=function(){const r=_ng.apply(this,arguments);SFXKIT.play('start');return r};})();</script>
+<script src="powers.js"></script>
+<script src="weekly.js"></script>
+<script src="friend.js"></script>
+<script src="owl-live.js"></script>
+<script src="../../demo.js" data-app="com.mesadeparejas.ahorcado" data-ios="6852428844" data-name="Ahorcado de Refranes"></script>
+</body>
+</html>
